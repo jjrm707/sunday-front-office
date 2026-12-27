@@ -1,0 +1,164 @@
+/* Focused game flow: the score stays readable, actions stay reachable. */
+#content[data-gameflow]:not([data-gameflow=""]) .panel{margin-block:10px;padding:12px}
+.game-scorecard .label{font-size:12px;text-align:center;margin:0 0 6px}
+.game-scorecard .matchup h2{margin:0;font-size:23px}
+.game-clock{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.game-clock h2,.compact-log h2,.recap-events h2,.recap-awards h2{font-size:17px;margin:0 0 4px}
+.live-score{padding:4px 0;gap:12px}
+.live-score>div{display:grid;justify-items:center;flex:1;line-height:1.05}
+.live-score>div span{font-size:15px;font-weight:750;color:var(--muted)}
+.live-score strong{font-size:clamp(38px,11vw,62px);font-weight:850;font-variant-numeric:tabular-nums}
+.game-scorecard .field{height:38px;margin:8px 0}
+.field-info{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.game-dock{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px;margin:10px 0;display:grid;gap:6px}
+.dock-label{font-size:12px;color:var(--muted);font-weight:750;line-height:1.15}
+.dock-actions,.snap-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dock-actions.three-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dock-actions button:only-child{grid-column:1/-1}
+.snap-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-dock button{font-size:14px;min-height:44px;padding:7px 4px;line-height:1.1}
+.compact-play{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-top:1px solid var(--line);padding:7px 0;font-size:13px;line-height:1.35}
+.compact-play>b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.compact-log .quiet{min-height:36px;padding:4px 8px}
+.recap-events .recapnotes p{font-size:14px;padding:6px 0}
+.recap-scores .scoreline{padding:4px 0;font-size:14px}
+.recap-scores .scoreline b{padding:4px 0}
+.recap-awards .row{padding:5px 0}
+.recap-awards h3{margin:8px 0 2px;font-size:14px}
+.recap-awards .personbtn p{font-size:12px;line-height:1.25;margin:2px 0}
+.recap-awards .portrait{width:37px;height:40px}
+.compact-matchup .row{padding:7px 0}
+.compact-matchup .personbtn{font-size:13px}
+.compact-matchup h2{font-size:17px;margin:0}
+#content[data-gameflow="weeksummary"] .segments{margin:6px 0}
+@media(max-width:650px){
+ body:has(#content[data-gameflow]:not([data-gameflow=""])) header{display:none}
+ #game-main:has(#content[data-gameflow]:not([data-gameflow=""])) #nav,
+ #game-main:has(#content[data-gameflow]:not([data-gameflow=""])) .footer{display:none}
+ #game-main:has(#content[data-gameflow]:not([data-gameflow=""])){padding-bottom:0}
+ #game-main:has(#content[data-gameflow]:not([data-gameflow=""])) .stage-strip{padding-block:5px}
+ #game-main:has(#content[data-gameflow]:not([data-gameflow=""])) .appbar{min-height:48px;padding-block:2px}
+ #content[data-gameflow]:not([data-gameflow=""]){padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ #content[data-gameflow="game"]:has(.live-dock){padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+ #content[data-gameflow]:not([data-gameflow=""]) .game-dock{position:fixed;bottom:0;left:0;right:0;margin:0;border-radius:0;border-width:1px 0 0;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));z-index:6;box-shadow:0 -4px 16px #0002}
+}
+@media(min-width:651px){
+ #content[data-gameflow]:not([data-gameflow=""]){max-width:760px;margin-inline:auto}
+ .game-dock{position:sticky;top:0;z-index:4}
+}
+/* Compact, expandable career records. */
+.legacy-card{border-bottom:1px solid var(--line)}
+.legacy-card summary{cursor:pointer;list-style:none;min-height:56px}
+.legacy-card summary::-webkit-details-marker{display:none}
+.legacy-card summary::after{content:'+';padding-inline:3px;color:var(--muted);font-size:20px;font-weight:700}
+.legacy-card[open] summary::after{content:'−'}
+.legacy-card .player-name{flex:1;min-width:0}
+.legacy-details{padding:8px 8px 12px;font-size:14px}
+.legacy-details h3{margin:2px 0}
+.legacy-details p{margin:5px 0}
+
+/* Keep bottom navigation during weekly reports; the primary action sits above it. */
+@media(max-width:650px){
+ #game-main:has(#content[data-screen="weeksummary"]) #nav{display:grid}
+ #game-main:has(#content[data-screen="weeksummary"]){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ #content[data-screen="weeksummary"] .game-dock{bottom:calc(64px + env(safe-area-inset-bottom));padding-bottom:8px}
+}
+
+/* Color has a job: club identity, cool action colors, neutral context, and semantic status. */
+:root{--action:#254665;--action-text:#fff;--action-ink:#254665;--action-soft:#e9eff6;--danger:#a12835;--warning:#85500d;--warning-soft:#fff1d5;--info-soft:#edf3fa}
+html[data-palette="light"]{--action-ink:var(--action);--action-soft:color-mix(in srgb,var(--action) 10%,white)}
+html[data-palette="dark"]{--action-ink:#b6d6ff;--action-soft:#22374e;--danger:#b13948;--warning:#98610f;--warning-soft:#3c2f21;--info-soft:#20364b}
+html[data-palette] :is(.primary,.actionrow .primary,.hero .primary,.hero[data-view]:not([data-view=office]) .primary){background:var(--action);border-color:var(--action);color:var(--action-text)}
+html[data-palette] .primary:hover{filter:brightness(1.1)}
+html[data-palette] :is(.draft-btn,.cta-buttons button:not(.primary),#sim-game,#recap-next-play,#auto-snap){background:var(--action-soft);color:var(--action-ink);border:1px solid color-mix(in srgb,var(--action-ink) 35%,var(--line))}
+html[data-palette] :is(.timeline .active,.standings-table tr.own,.scoreline.own){background:var(--action-soft);color:var(--action-ink);border-color:var(--line)}
+html[data-palette] .own{color:var(--action-ink)}
+html[data-palette] .notice{background:var(--info-soft);border:1px solid var(--line);color:var(--text)}
+html[data-palette] :is(.badge,.record-value,.draft-onclock b,.teamcap){color:var(--action-ink)}
+html[data-palette] .badge{background:var(--action-soft)}
+html[data-palette] :is(.dev-progress span,.capbar i){background:var(--action)}
+html[data-palette] :is(.ticker-next.own,.mock-row.own){border-left-color:var(--action)}
+html[data-palette] .advance-tab{color:var(--action-ink)!important}
+html[data-palette] .advance-tab span{background:var(--action-soft);color:var(--action-ink)}
+html[data-palette] .nav button[aria-selected=true]{color:var(--action-ink);background:var(--action-soft);border-color:var(--action)}
+html[data-palette] :is(.draft-onclock,.offer-panel){border-color:var(--line)}
+html[data-palette] .draft-onclock{border-left-color:var(--club);background:var(--info-soft)}
+html[data-palette] :is([data-cut],[data-fire],[data-deleteslot]){color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+html[data-palette="dark"] :is([data-cut],[data-fire],[data-deleteslot]){color:#ffacb1}
+html[data-palette] #confirm-yes[data-tone="danger"]{background:var(--danger);border-color:var(--danger);color:white}
+html[data-palette] #confirm-yes[data-tone="warning"]{background:var(--warning);border-color:var(--warning);color:white}
+html[data-palette] :is(.dragging){background:var(--action-soft)!important}
+
+/* A compact palette: charcoal for navigation/advance, teal for football and roster,
+   plum for front-office decisions. Team headers and semantic status colors stay separate. */
+:root{--roster-accent:#196c70;--office-accent:#68467b}
+html[data-palette="light"] .hubgrid .front-card:has([data-tab="roster"]) .panelbar{background:var(--roster-accent);color:white;border-color:transparent}
+html[data-palette="light"] .hubgrid .front-card:has([data-tab="staff"]) .panelbar{background:var(--office-accent);color:white;border-color:transparent}
+html[data-palette="light"] .hubgrid .front-card .panelbar h2{color:white}
+html[data-palette="light"] .hubgrid .front-card .panelbar .chip{background:white;color:#253544}
+html[data-palette] :is(.cta-buttons #play,.cta-buttons #play-game,.cta-buttons button:not(.primary),#recap-next-play,#play-game){background:var(--roster-accent);color:white;border-color:var(--roster-accent)}
+html[data-palette] :is(#sim-game,#auto-snap){background:var(--panel);color:var(--text);border-color:var(--line)}
+/* Ordinary content stays white/gray; color marks controls, not every heading or card. */
+html[data-palette] .office-category{border-left:3px solid var(--office-accent)}
+html[data-palette] .office-category .office-ratings i{background:linear-gradient(to right,var(--office-accent) var(--fill),var(--line) 0)}
+html[data-palette="dark"]{--action-ink:color-mix(in srgb,var(--action) 30%,white);--action-soft:color-mix(in srgb,var(--action) 30%,var(--panel))}
+html[data-palette="light"] .nav button:not([aria-selected="true"]) .nav-icon{color:var(--muted)}
+html[data-palette="light"] .nav button[aria-selected="true"]{font-weight:800}
+html[data-palette="light"] .notice{background:#f0f2f4;color:var(--text)}
+html[data-palette="light"] .segments button[aria-pressed="true"]{color:var(--action);background:color-mix(in srgb,var(--action) 8%,white);box-shadow:0 1px 4px #1b344525}
+html[data-palette="light"] :is(.office-links,.trade-center-links) button{background:white;border-color:var(--line);color:var(--text)}
+html[data-palette="light"] :is(.office-links,.trade-center-links) button:hover{border-color:var(--office-accent);color:var(--office-accent)}
+
+/* Category tables keep names visible during horizontal scrolling. */
+.stat-table .scrolltable{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+.stat-table .standings-table th,.stat-table .standings-table td{white-space:nowrap;min-width:48px}
+.stat-table .standings-table th:first-child,.stat-table .standings-table td:first-child{position:sticky;left:0;z-index:1;background:var(--panel,#232b34);min-width:100px;max-width:150px;white-space:normal;box-shadow:1px 0 var(--line)}
+html[data-palette="light"] .stat-table .standings-table th:first-child,html[data-palette="light"] .stat-table .standings-table td:first-child{background:#fff}
+html[data-palette="light"] .stat-table tr.own td:first-child{background:#e8f1f2}
+.stat-table .sorthead{font-size:11px;min-height:36px;padding:4px 5px}
+.box-score-link{display:block;width:100%;border:none;background:transparent;padding:0;color:inherit;text-align:inherit}
+.box-score-link .scoreline{margin:0}
+.playoff-status{display:block;font-size:10px;line-height:1.25;font-weight:700;margin-top:2px;color:var(--muted)}
+.playoff-status.seeded{color:var(--green)}.playoff-status.hunt{color:var(--gold,#efb858)}.playoff-status.out{color:var(--muted)}
+.playoff-qualified td:first-child{border-left:3px solid var(--green);padding-left:6px}
+html[data-palette="light"] .playoff-status.hunt{color:#885b10}
+.playoff-legend{font-size:11px;margin:7px 0}
+.box-comparison{padding:4px 8px 8px;font-size:12px}
+.box-comparison>div{display:grid;grid-template-columns:1fr 2fr 1fr;text-align:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.box-comparison span{color:var(--muted)}
+
+/* Compact profile overrides shared panel spacing in both palettes. */
+#content[data-screen="profile"] .compact-profile{gap:5px}
+#content[data-screen="profile"] .compact-profile>.panel{margin:0;border-radius:7px;padding:7px 9px;box-shadow:none}
+#content[data-screen="profile"] .compact-profile>.player-hero{padding:7px 9px;min-height:84px;gap:8px}
+#content[data-screen="profile"] .compact-profile>.player-hero .player-details p{font-size:11px;margin:0;line-height:1.18}
+#content[data-screen="profile"] .compact-profile>.player-hero .player-details h2{margin:2px 0 3px;font-size:16px}
+#content[data-screen="profile"] .compact-profile>.segments{margin:0;padding:2px;min-height:34px;gap:2px}
+#content[data-screen="profile"] .compact-profile>.segments button{min-height:33px;padding:3px 5px;font-size:12px}
+#content[data-screen="profile"] .compact-profile>.compact-skill-section{padding:4px 8px 5px}
+#content[data-screen="profile"] .compact-skill-title{padding:1px 0 4px;font-size:12px}
+#content[data-screen="profile"] .compact-skill{min-height:28px;line-height:1.15}
+#content[data-screen="profile"] .compact-profile-more>summary{padding:7px 0;min-height:32px}
+#content[data-screen="profile"] .compact-profile>.development-trend .panelbar{margin:-7px -9px 5px;padding:7px 9px}
+#content[data-screen="profile"] .compact-profile>.development-trend .dev-hero-metrics>div{padding:5px 4px}
+#content[data-screen="profile"] .compact-profile>.development-trend .dev-trend-chart{max-height:105px}
+#content[data-screen="profile"] .compact-profile .draft-origin.unavailable{display:none}
+@media(max-width:400px){
+ #content[data-screen="profile"] .compact-profile>.panel{padding:5px 7px}
+ #content[data-screen="profile"] .compact-skill{min-height:28px;font-size:12.5px}
+ #content[data-screen="profile"] .compact-profile>.development-trend .panelbar{margin:-5px -7px 5px}
+}
+
+/* Player games are a single horizontal table instead of stacked filters/cards. */
+#content[data-screen="profile"] .compact-profile>.compact-game-log{padding:0;margin:0;overflow:hidden}
+.compact-game-log .scrolltable{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.compact-game-log .standings-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.compact-game-log .standings-table :is(th,td){padding:7px 8px!important;white-space:nowrap;text-align:right;min-width:42px;font-size:12px;line-height:1.15}
+.compact-game-log .standings-table thead th{font-weight:750;font-size:11px}
+.compact-game-log .standings-table tr :first-child{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;box-shadow:1px 0 var(--line)}
+.compact-game-log .standings-table thead th:first-child{z-index:3}
+.compact-game-log .standings-table tr.log-total :is(td,th){font-weight:800;background:#e4eff2;color:#17495e;border-block:1px solid #a1c2cd}
+html[data-palette="dark"] .compact-game-log .standings-table tr.log-total :is(td,th){background:#1a4356;color:#e6f4f8;border-color:#376375}
+.compact-game-log .compact-log-note{font-size:11.5px;color:var(--muted);margin:6px 8px;line-height:1.3}
+.dev-card-icon{width:15px;height:15px;display:inline-block;vertical-align:middle;margin-inline:3px;flex:none}
+@media(max-width:400px){.compact-game-log .standings-table :is(th,td){padding:7px 5px!important;font-size:11.5px;min-width:36px}}
